@@ -172,6 +172,12 @@ mgu.run({
             log.info('signals for wipers and rain: ' + weather.list.length);
             weather.list.slice(0, 40).forEach((s) => log.info('  ' + s.iface + ' ' + s.field + (s.get ? ' get' : '') + (s.notify ? ' notify' : '') + ' {' + s.members.slice(0, 12).join(', ') + '}'));
         }
+        /* the car's button, lever and on-board computer signals (interfaces too): where the BC button on the
+         * indicator lever might reach the head unit, to switch the map and the lyrics from it. Listed only (in
+         * the saved logs), not read: a field has to be declared in app.json before an app can read it. */
+        const BUTTONS = /[Bb]utton|[Tt]aste|[Tt]aster|[Kk]ey[A-Z]|Key$|[Ll]ever|[Ss]talk|SZL|[Ll]enkstock|[Bb]ordcomputer|[Oo]nboard|[Tt]rip[Cc]omputer|BC[A-Z_]|[a-z]Bc[A-Z]|^bc[A-Z]|[Ss]witch|[Ss]chalter|MFL|[Ss]teeringWheel|[Kk]ombi|[Dd]isplay[Mm]ode|[Pp]ress/;
+        const buttons = findSignals({ match: BUTTONS, iface: true });
+        if (!buttons.error) log.info('signals for buttons and levers: ' + buttons.list.length);
         let page = 0;
         // 0: status; 1: the raw drive-mode and range values; 2: what the cluster has up; 3: weather and light
         // (the light sensor, the wiper and rain signals); 4...: the range signal list
@@ -215,6 +221,7 @@ mgu.run({
                 ['range and charge signals', sigList(found, n(40, 400))],
                 ['time and date signals', sigList(findSignals({ match: /time|date|uhrzeit|datum|zone|clock/i }), n(25, 300))],
                 ['wiper and rain signals', sigList(weather, n(25, 300))],
+                ['button and lever signals', sigList(buttons, n(15, 600))],
                 ['cluster-render log', logs.tail(logs.RENDER_LOG, n(50, 1500))],
                 ['this app\'s log', logs.tail(path.join(ctx.dataDir || '.', 'cluster_layouts.log'), n(30, 400))],
                 ['Cluster Centre log', logs.siblingLog(ctx.dataDir || '.', 'cluster_centre', n(20, 300))],
