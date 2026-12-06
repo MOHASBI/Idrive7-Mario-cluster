@@ -65,7 +65,7 @@ mgu.run({
             cluster: settings.get('cluster') === 'm' ? 'm' : 'standard',   // an M car's KOMBI: its two boxes in the middle (layouts.js)
             boxBezel: settings.get('boxBezel') === 'on',   // (off: the box sits on the plain background)
             vehicle: D.vehicle().vehicle,      // set, or found from the car (Auto)
-            lyrics: settings.get('lyrics') === true,   // Settings > Lyrics: two lines of the song on the cluster (layouts.js)
+            lyrics: settings.get('lyrics') === true,   // Settings > Lyrics: the song, a line at a time, right of the speed (layouts.js)
         });
         // Settings > Lyrics: the car's media player watched (read only) from the first time it is on (lyrics.js)
         const lyricsNow = () => { if (settings.get('lyrics') === true) require('./lyrics').start(ctx.signals, ctx.dataDir, log); };

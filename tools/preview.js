@@ -116,6 +116,7 @@ if (require.main === module) {
     if (a.lyrics) {
         // a made-up song, its lyrics as LRCLIB would give them, playing 12 s in
         const LY = require('../apps/cluster_layouts/lyrics');
+        require('../apps/cluster_layouts/layouts').lyricFades(false);   // a still: the line drawn as it settles
         LY._put('CarPlayMedia', 'currentItemMetadata', [{ key: 'TITLE', value: { stringValue: 'Neon Highway' } }, { key: 'ARTIST', value: { stringValue: 'The Night Drivers' } }]);
         LY._put('CarPlayMedia', 'playerState', 'PLAYER_STATE_PLAY');
         LY._put('CarPlayMedia', 'currentItemTime', { elapsed: 12000, total: 200000 });

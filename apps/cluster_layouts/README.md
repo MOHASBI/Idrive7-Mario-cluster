@@ -88,8 +88,9 @@ blue morning in efficient. Original: no game's name, logo, characters or artwork
 ### Lyrics
 
 **Settings > Lyrics on the cluster** (off by default): the song your phone is playing over CarPlay or
-Bluetooth, its lyrics along the bottom of the cluster under the speed, the line being sung and the next one
-dimmer, in the theme's own font. Songs without synced lyrics show their title and artist instead. Only with
+Bluetooth, its lyrics one line at a time to the right of the speed, level with it, each line fading out as the
+next fades in, in the theme's own font. A line too long for the space shows in parts, one after another while
+it is sung. Songs without synced lyrics show their title and artist instead. Only with
 the readings in the centre (not the map or stock centre).
 
 It works as G's Music and Car Lyrics do: the car's own media player tells apps what it plays and where in

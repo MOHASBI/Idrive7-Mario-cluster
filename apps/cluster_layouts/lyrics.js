@@ -2,7 +2,7 @@
 /**
  * lyrics.js - Settings > Lyrics: the song the car is playing (CarPlay, Bluetooth), its synced lyrics from LRCLIB
  * (https://lrclib.net: free, no key, an open database of time-coded lyrics), and the line being sung now, for
- * the themes to show on the cluster (layouts.js adds two lines when the setting is on).
+ * the themes to show on the cluster (layouts.js adds one line, right of the speed, when the setting is on).
  *
  * How it works, as G's Music and Car Lyrics do it (Car Lyrics: arefahmad/idrive7-apps, MIT License,
  * Copyright (c) 2026 Aref; its now-playing fields and its uplink resolver are adapted here):
@@ -204,7 +204,8 @@ function lookup(tr) {
         .catch((e) => { c.state = 'error'; c.at = Date.now(); if (LOG) LOG.warn('lyrics: ' + e.message); });
 }
 
-/** What the cluster shows now: { now, next, title, artist, state }; empty while nothing plays. */
+/** What the cluster shows now: { now, next, title, artist, state } (synced: also index, at, from, to); empty
+ * while nothing plays. */
 function lines() {
     const tr = track();
     if (!tr) return { now: '', next: '', title: '', artist: '', state: 'idle' };
@@ -217,6 +218,11 @@ function lines() {
     for (let k = 0; k < c.lines.length && c.lines[k].t <= at; k++) i = k;
     base.now = i >= 0 ? c.lines[i].text || '...' : '...';
     base.next = i + 1 < c.lines.length ? c.lines[i + 1].text : '';
+    // the line's place and times (ms into the song, as at): a line split for the cluster shows its parts in turn
+    base.index = i;
+    base.at = at;
+    base.from = i >= 0 ? c.lines[i].t : 0;
+    base.to = i + 1 < c.lines.length ? c.lines[i + 1].t : null;
     return base;
 }
 
