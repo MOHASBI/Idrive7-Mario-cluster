@@ -178,10 +178,15 @@ mgu.run({
         const BUTTONS = /[Bb]utton|[Tt]aste|[Tt]aster|[Kk]ey[A-Z]|Key$|[Ll]ever|[Ss]talk|SZL|[Ll]enkstock|[Bb]ordcomputer|[Oo]nboard|[Tt]rip[Cc]omputer|BC[A-Z_]|[a-z]Bc[A-Z]|^bc[A-Z]|[Ss]witch|[Ss]chalter|MFL|[Ss]teeringWheel|[Kk]ombi|[Dd]isplay[Mm]ode|[Pp]ress/;
         const buttons = findSignals({ match: BUTTONS, iface: true });
         if (!buttons.error) log.info('signals for buttons and levers: ' + buttons.list.length);
+        // the likeliest first: the lever and the board computer, then buttons, then the rest
+        const LIKELY = [/[Ll]ever|[Ss]talk|SZL|[Ll]enkstock|[Bb]ordcomputer|BC[A-Z_]|[a-z]Bc[A-Z]|^bc[A-Z]/, /[Bb]utton|[Tt]aste|[Kk]ey[A-Z]|Key$|[Pp]ress/];
+        const rank = (x) => { const n = x.iface + ' ' + x.field + ' ' + x.members.join(' '); const i = LIKELY.findIndex((re) => re.test(n)); return i < 0 ? LIKELY.length : i; };
+        buttons.list.sort((a, b) => rank(a) - rank(b));
         let page = 0;
         // 0: status; 1: the raw drive-mode and range values; 2: what the cluster has up; 3: weather and light
-        // (the light sensor, the wiper and rain signals); 4...: the range signal list
-        const pages = () => 4 + Math.ceil(found.list.length / SIGNALS_PER_PAGE);
+        // (the light sensor, the wiper and rain signals); then the button and lever signal list; then the range one
+        const buttonPages = () => Math.ceil(buttons.list.length / SIGNALS_PER_PAGE);
+        const pages = () => 4 + buttonPages() + Math.ceil(found.list.length / SIGNALS_PER_PAGE);
 
         ui.onClick('BTN_SHOW', () => { settings.set('show', showing() ? 'off' : 'on'); return render(); });
         // Next theme: the layouts in turn, from the app's own page (no trip to Settings); the setting follows
@@ -296,9 +301,20 @@ mgu.run({
                 });
                 return ui.image('MAIN_GFX', cv);
             }
+            if (page > 3 && page < 4 + buttonPages()) {
+                const bp = page - 4;
+                cv.text('Signals on this car for buttons and levers (' + buttons.list.length + ')   ·   page ' + (bp + 1) + ' of ' + buttonPages(), 48, 70, 26, t.text, { font: 'bold', literal: true });
+                buttons.list.slice(bp * SIGNALS_PER_PAGE, (bp + 1) * SIGNALS_PER_PAGE).forEach((s, i) => {
+                    const y = 130 + i * 54;
+                    cv.text(s.iface.replace(/^de\.bmw\./, '') + '  ·  ' + s.field + (s.get ? '  get' : '') + (s.notify ? '  notify' : ''), 48, y, 20, t.text, { font: 'label', literal: true });
+                    cv.text(s.members.slice(0, 10).join(', ').slice(0, 150), 72, y + 24, 16, t.dim, { font: 'label', literal: true });
+                });
+                return ui.image('MAIN_GFX', cv);
+            }
             if (page > 3) {
-                cv.text('Signals on this car for ranges, fuel and charge (' + found.list.length + ')   ·   page ' + (page - 3) + ' of ' + (pages() - 4), 48, 70, 26, t.text, { font: 'bold', literal: true });
-                found.list.slice((page - 4) * SIGNALS_PER_PAGE, (page - 3) * SIGNALS_PER_PAGE).forEach((s, i) => {
+                const rp = page - 4 - buttonPages();
+                cv.text('Signals on this car for ranges, fuel and charge (' + found.list.length + ')   ·   page ' + (rp + 1) + ' of ' + (pages() - 4 - buttonPages()), 48, 70, 26, t.text, { font: 'bold', literal: true });
+                found.list.slice(rp * SIGNALS_PER_PAGE, (rp + 1) * SIGNALS_PER_PAGE).forEach((s, i) => {
                     const y = 130 + i * 54;
                     cv.text(s.iface.replace(/^de\.bmw\./, '') + '  ·  ' + s.field + (s.get ? '  get' : '') + (s.notify ? '  notify' : ''), 48, y, 20, t.text, { font: 'label', literal: true });
                     cv.text(s.members.slice(0, 10).join(', ').slice(0, 150), 72, y + 24, 16, t.dim, { font: 'label', literal: true });
